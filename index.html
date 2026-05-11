@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kudus Rookie Registration - Day Event</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Barlow+Condensed:ital,wght@0,700;0,900;1,900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --neon-cyan: #00ffe1;
+            --neon-pink: #ff2fa0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        body {
+            /* MENGGUNAKAN GAMBAR DARI LINK GITHUB SEBAGAI LATAR BELAKANG */
+            background: url('kudus.jpg') no-repeat center center fixed;
+            background-size: cover;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        /* Overlay sedikit lebih gelap agar form tetap menonjol di gambar siang hari */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 0;
+        }
+
+        .admin-panel {
+            position: relative;
+            z-index: 10;
+            background: rgba(10, 10, 15, 0.85);
+            /* Lebih solid agar kontras dengan background terang */
+            backdrop-filter: blur(15px);
+            padding: 35px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 800px;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            margin-bottom: 50px;
+        }
+
+        .admin-panel h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+            color: var(--neon-cyan);
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        label {
+            font-size: 11px;
+            color: var(--neon-cyan);
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 14px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(0, 255, 225, 0.3);
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .btn-dl {
+            width: 100%;
+            margin-top: 25px;
+            padding: 18px;
+            background: linear-gradient(90deg, #00f2fe 0%, #00c6ff 100%);
+            border: none;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            box-shadow: 0 5px 20px rgba(0, 242, 254, 0.5);
+        }
+
+        /* --- STYLE ID CARD --- */
+        #id-card-capture {
+            position: relative;
+            z-index: 10;
+            width: 650px;
+            height: 380px;
+            background: #fff;
+            border-radius: 20px;
+            display: flex;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+
+        .photo-side {
+            width: 260px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+        }
+
+        .photo-wrap {
+            width: 180px;
+            height: 240px;
+            border: 4px solid var(--neon-cyan);
+            overflow: hidden;
+            transform: rotate(-2deg);
+        }
+
+        .photo-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .num-tag {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            background: var(--neon-cyan);
+            color: #000;
+            font-size: 50px;
+            font-weight: 900;
+            padding: 0 20px;
+            font-family: 'Barlow Condensed';
+            transform: skew(-15deg);
+        }
+
+        .info-side {
+            flex: 1;
+            padding: 30px 40px;
+            color: #000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-header h1 {
+            font-family: 'Barlow Condensed';
+            font-size: 48px;
+            line-height: 1;
+            font-weight: 900;
+            font-style: italic;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .data-item {
+            margin-bottom: 12px;
+        }
+
+        .data-item label {
+            color: #888;
+            font-size: 10px;
+            margin: 0;
+        }
+
+        .data-item span {
+            display: block;
+            font-family: 'Barlow Condensed';
+            font-weight: 900;
+            font-size: 24px;
+            border-left: 5px solid var(--neon-cyan);
+            padding-left: 10px;
+            text-transform: uppercase;
+        }
+
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        #qrcode {
+            background: #fff;
+            padding: 5px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-panel">
+        <h2>KUDUS ROOKIE REGISTRATION</h2>
+        <div class="grid-inputs">
+            <div class="item">
+                <label>NAMA RIDER</label>
+                <input type="text" id="inName" placeholder="NAMA ANDA" oninput="update()">
+            </div>
+            <div class="item">
+                <label>NOMOR START</label>
+                <input type="text" id="inNum" placeholder="99" oninput="update()">
+            </div>
+            <div class="item">
+                <label>GARAGE / TIM</label>
+                <input type="text" id="inTeam" placeholder="BENGKEL" oninput="update()">
+            </div>
+            <div class="item">
+                <label>KENDARAAN</label>
+                <select id="inBike" onchange="update()">
+                    <option>VARIO 150</option>
+                    <option>AEROX 155</option>
+                    <option>SUPRA GTR</option>
+                    <option>RX KING</option>
+                </select>
+            </div>
+        </div>
+        <div class="item" style="margin-top: 20px;">
+            <label>FOTO PROFIL</label>
+            <input type="file" id="inPhoto" accept="image/*" onchange="preview(this)">
+        </div>
+
+        <button class="btn-dl" onclick="download()">DOWNLOAD ID CARD (HD)</button>
+    </div>
+
+    <div id="id-card-capture">
+        <div class="photo-side">
+            <div class="photo-wrap">
+                <img id="cardImg" src="https://via.placeholder.com/200x280?text=FOTO" alt="Rider">
+            </div>
+            <div class="num-tag" id="cardNum">99</div>
+        </div>
+
+        <div class="info-side">
+            <div class="card-header">
+                <p style="color:var(--neon-pink); font-size:10px; font-weight:900;">ROOKIE EVENT 2024</p>
+                <h1>RIDER PASS</h1>
+            </div>
+
+            <div class="data-grid">
+                <div class="data-item">
+                    <label>RIDER NAME</label>
+                    <span id="cardName">RIDER NAME</span>
+                </div>
+                <div class="data-item">
+                    <label>TEAM / GARAGE</label>
+                    <span id="cardTeam">GARAGE NAME</span>
+                </div>
+                <div class="data-item">
+                    <label>VEHICLE TYPE</label>
+                    <span id="cardBike">VARIO 150</span>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div id="qrcode"></div>
+                <div style="text-align:right;">
+                    <div style="font-family:'Barlow Condensed'; font-weight:900;">KUDUS DRAG BIKE</div>
+                    <div style="font-size:10px; color:var(--neon-pink);">OFFICIAL REGISTERED</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let qrcodeContainer = new QRCode(document.getElementById("qrcode"), {
+            text: "KUDUS-ROOKIE",
+            width: 60,
+            height: 60
+        });
+
+        function preview(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => document.getElementById('cardImg').src = e.target.result;
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function update() {
+            document.getElementById('cardName').innerText = document.getElementById('inName').value || "RIDER NAME";
+            document.getElementById('cardNum').innerText = document.getElementById('inNum').value || "99";
+            document.getElementById('cardTeam').innerText = document.getElementById('inTeam').value || "GARAGE NAME";
+            document.getElementById('cardBike').innerText = document.getElementById('inBike').value;
+        }
+
+        function download() {
+            const card = document.getElementById("id-card-capture");
+            html2canvas(card, { scale: 3 }).then(canvas => {
+                const a = document.createElement('a');
+                a.download = `RIDER_ID_${document.getElementById('inNum').value}.png`;
+                a.href = canvas.toDataURL("image/png");
+                a.click();
+            });
+        }
+    </script>
+</body>
+
+</html>
